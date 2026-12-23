@@ -135,6 +135,4 @@ Grâce à sa modularité, cette base matérielle et logicielle peut facilement �
 
 ---
 
-## Licence
 
-Ce projet est distribué sous licence **MIT**. Voir le fichier `LICENSE` pour plus d'informations.
