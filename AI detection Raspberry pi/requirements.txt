@@ -1,0 +1,12 @@
+# Windows / Raspberry Pi OS 64-bit compatible versions
+fastapi>=0.115.6,<1.0
+uvicorn[standard]>=0.34.0,<1.0
+python-multipart>=0.0.20,<1.0
+jinja2>=3.1.5,<4.0
+opencv-python-headless>=4.10.0.84,<5.0
+onnxruntime>=1.24.1,<2.0
+numpy>=1.26.4,<3.0
+psutil>=6.1.1,<8.0
+
+# Optional: enable only on Raspberry Pi OS with Picamera2 installed by the OS.
+# picamera2>=0.3.21

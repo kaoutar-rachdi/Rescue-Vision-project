@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>RescueVision — Mission Control</title>
+  <style>
+    :root{--bg:#080c12;--panel:#111923;--panel2:#16202b;--line:#263849;--text:#f3f7fb;--muted:#94a4b5;--green:#31d17c;--red:#ff3b30;--orange:#ff9500;--yellow:#ffcc00;--cyan:#00c7be;--purple:#af52de}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 70% 0,#142131 0,#080c12 38%);color:var(--text);font-family:"Segoe UI",Arial,sans-serif;min-height:100vh}
+    .topbar{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--line);background:#0b1119dd;position:sticky;top:0;z-index:10}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.08em}.brand-mark{width:32px;height:32px;border:2px solid var(--cyan);border-radius:8px;display:grid;place-items:center;color:var(--cyan)}
+    .status-pill{display:flex;align-items:center;gap:8px;color:#b9c7d5;font-size:.82rem}.status-dot{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 12px currentColor}.status-dot.online{background:var(--green)}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;padding:14px;max-width:1800px;margin:auto}
+    .main,.side{min-width:0}.video-panel,.panel{background:linear-gradient(145deg,#111923,#0d141d);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+    .panel-head{height:43px;padding:0 13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);color:#cbd7e3;font-size:.78rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+    .live{color:var(--green)}.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:7px;box-shadow:0 0 9px currentColor}
+    .video-wrap{position:relative;background:#020408;aspect-ratio:16/9;display:grid;place-items:center}.video-wrap img{width:100%;height:100%;object-fit:contain}.corner{position:absolute;width:28px;height:28px;border-color:#8fa3b7;border-style:solid;opacity:.7}.corner.tl{left:12px;top:12px;border-width:2px 0 0 2px}.corner.tr{right:12px;top:12px;border-width:2px 2px 0 0}.corner.bl{left:12px;bottom:12px;border-width:0 0 2px 2px}.corner.br{right:12px;bottom:12px;border-width:0 2px 2px 0}
+    .video-overlay{position:absolute;left:12px;bottom:12px;display:flex;gap:7px}.chip{background:#091018cc;border:1px solid #3b4c5c;border-radius:5px;padding:6px 9px;font-size:.75rem;backdrop-filter:blur(4px)}
+    .controls{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;padding:13px;border-top:1px solid var(--line)}
+    .range label{display:flex;justify-content:space-between;margin-bottom:7px;color:var(--muted);font-size:.75rem}.range output{color:white;font-weight:800}input[type=range]{width:100%;accent-color:var(--cyan)}
+    button{border:1px solid #365069;border-radius:7px;background:#1a2a38;color:white;font-weight:750;padding:11px 13px;cursor:pointer}button:hover{border-color:var(--cyan)}button.primary{background:#0d6d68;border-color:#20aaa2}button.danger-on{border-color:var(--red);background:#3c1717}
+    .side{display:flex;flex-direction:column;gap:14px}.panel{padding-bottom:8px}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line)}.metric{background:var(--panel);padding:12px}.metric span{display:block;color:var(--muted);font-size:.7rem;text-transform:uppercase}.metric strong{font-size:1.15rem}
+    .counters{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:10px}.counter{min-height:69px;border:1px solid var(--line);border-left-width:4px;border-radius:7px;background:#111923;padding:9px}.counter.person{border-left-color:var(--red)}.counter.animal{border-left-color:var(--orange)}.counter.gas_cylinder{border-left-color:var(--yellow)}.counter.mobile_device{border-left-color:var(--cyan)}.counter.document{border-left-color:var(--purple);grid-column:span 2}.counter-name{display:block;color:var(--muted);font-size:.68rem;text-transform:uppercase}.counter strong{float:right;font-size:1.55rem}.document strong{float:none;display:inline-block;margin-left:8px}
+    .alert-toggle{padding:10px}.toggle-row{display:flex;align-items:center;justify-content:space-between}.switch{position:relative;width:44px;height:24px}.switch input{opacity:0;width:0;height:0}.slider{position:absolute;inset:0;border-radius:24px;background:#35404b;cursor:pointer}.slider:before{content:"";position:absolute;width:18px;height:18px;left:3px;bottom:3px;border-radius:50%;background:white;transition:.2s}.switch input:checked+.slider{background:#0b877e}.switch input:checked+.slider:before{transform:translateX(20px)}
+    .log{max-height:220px;overflow:auto;padding:7px 10px}.event{display:grid;grid-template-columns:58px 1fr auto;gap:8px;padding:9px 4px;border-bottom:1px solid #202e3a;font-size:.76rem}.event .time{color:var(--muted)}.event .tag{font-weight:800}.event.critical{background:#411a1aaa;margin:3px 0;border-radius:5px;padding-left:7px;padding-right:7px}
+    .toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,180%);z-index:30;width:min(520px,calc(100% - 30px));border:2px solid var(--red);background:#350f0ff5;border-radius:10px;padding:15px 18px;text-align:center;font-weight:850;letter-spacing:.04em;transition:.25s}.toast.show{transform:translate(-50%,0)}
+    @media(max-width:980px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.log-panel{grid-column:span 2}.controls{grid-template-columns:1fr 1fr}.controls button{grid-column:span 1}}
+    @media(max-width:620px){.topbar{padding:0 10px}.brand span{display:none}.layout{padding:7px}.side{display:flex}.controls{grid-template-columns:1fr}.controls button{width:100%}.counters{grid-template-columns:repeat(2,1fr)}.video-overlay{display:none}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">RV</div><div><span>RESCUEVISION</span><div style="font-size:.65rem;color:#8ea0b2;letter-spacing:.16em">MISSION CONTROL</div></div></div>
+    <div class="status-pill"><span id="connectionDot" class="status-dot"></span><span id="connectionText">CONNEXION</span></div>
+  </header>
+
+  <main class="layout">
+    <section class="main">
+      <div class="video-panel">
+        <div class="panel-head"><span>Caméra opérationnelle</span><span id="fpsTop" class="live">0 FPS</span></div>
+        <div class="video-wrap">
+          <img id="video" src="/video_feed" alt="Flux caméra RescueVision">
+          <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+          <div class="video-overlay"><span class="chip" id="cameraState">CAMÉRA —</span><span class="chip" id="modelState">MODÈLE ONNX</span></div>
+        </div>
+        <div class="controls">
+          <div class="range"><label><span>SEUIL DE CONFIANCE</span><output id="confOut">25%</output></label><input id="confRange" type="range" min="0.25" max="0.90" step="0.01" value="0.25"></div>
+          <div class="range"><label><span>SEUIL NMS / IoU</span><output id="nmsOut">45%</output></label><input id="nmsRange" type="range" min="0.05" max="0.95" step="0.01" value="0.45"></div>
+          <button id="snapshotBtn" class="primary">📷 CAPTURE</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel">
+        <div class="panel-head"><span>Télémétrie système</span><span id="clock">--:--:--</span></div>
+        <div class="metrics">
+          <div class="metric"><span>FPS inférence</span><strong id="fps">0.0</strong></div>
+          <div class="metric"><span>Temp. CPU</span><strong id="temp">-- °C</strong></div>
+          <div class="metric"><span>CPU</span><strong id="cpu">0%</strong></div>
+          <div class="metric"><span>RAM</span><strong id="ram">0%</strong></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><span>Détectés à l'instant T</span><span id="total">0 TOTAL</span></div>
+        <div class="counters">
+          <div class="counter person"><strong id="count-person">0</strong><span class="counter-name">Personnes</span></div>
+          <div class="counter animal"><strong id="count-animal">0</strong><span class="counter-name">Animaux</span></div>
+          <div class="counter gas_cylinder"><strong id="count-gas_cylinder">0</strong><span class="counter-name">Bouteilles gaz</span></div>
+          <div class="counter mobile_device"><strong id="count-mobile_device">0</strong><span class="counter-name">Appareils</span></div>
+          <div class="counter document"><strong id="count-document">0</strong><span class="counter-name">Documents</span></div>
+        </div>
+        <div class="alert-toggle"><div class="toggle-row"><span>Alertes sonores & visuelles</span><label class="switch"><input id="alertToggle" type="checkbox"><span class="slider"></span></label></div></div>
+      </section>
+
+      <section class="panel log-panel">
+        <div class="panel-head"><span>Journal critique</span><button id="clearLog" style="padding:4px 7px;font-size:.65rem">EFFACER</button></div>
+        <div id="eventLog" class="log"><div style="color:#718293;text-align:center;padding:14px;font-size:.75rem">Aucune alerte récente</div></div>
+      </section>
+    </aside>
+  </main>
+  <div id="toast" class="toast">⚠ ALERTE — VICTIME OU DANGER DÉTECTÉ</div>
+
+  <script>
+    const names=['person','animal','gas_cylinder','mobile_device','document'];
+    const labels={person:'PERSONNE',animal:'ANIMAL',gas_cylinder:'BOUTEILLE DE GAZ',mobile_device:'APPAREIL MOBILE',document:'DOCUMENT'};
+    const confRange=document.getElementById('confRange'),nmsRange=document.getElementById('nmsRange');
+    let thresholdUpdateTimer=null,lastCriticalSignature='',lastAlertAt=0,audioContext=null;
+
+    function nowTime(){return new Date().toLocaleTimeString('fr-FR',{hour12:false})}
+    setInterval(()=>document.getElementById('clock').textContent=nowTime(),1000);
+
+    confRange.oninput=()=>{document.getElementById('confOut').textContent=Math.round(confRange.value*100)+'%';scheduleThresholdUpdate()};
+    nmsRange.oninput=()=>{document.getElementById('nmsOut').textContent=Math.round(nmsRange.value*100)+'%';scheduleThresholdUpdate()};
+    function scheduleThresholdUpdate(){clearTimeout(thresholdUpdateTimer);thresholdUpdateTimer=setTimeout(async()=>{await fetch('/api/thresholds',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({confidence:+confRange.value,nms:+nmsRange.value})}).catch(()=>{})},120)}
+
+    document.getElementById('snapshotBtn').onclick=async()=>{const b=document.getElementById('snapshotBtn');b.disabled=true;b.textContent='CAPTURE...';try{const r=await fetch('/api/snapshot',{method:'POST'});const d=await r.json();if(d.ok){addEvent('CAPTURE','Image enregistrée',true,false);window.open(d.url,'_blank')}else alert(d.error||'Capture impossible')}catch(e){alert('Erreur de capture')}finally{b.disabled=false;b.textContent='📷 CAPTURE'}};
+    document.getElementById('clearLog').onclick=()=>{document.getElementById('eventLog').innerHTML='<div style="color:#718293;text-align:center;padding:14px;font-size:.75rem">Aucune alerte récente</div>'};
+
+    function beep(){try{audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();const o=audioContext.createOscillator(),g=audioContext.createGain();o.type='sawtooth';o.frequency.value=880;g.gain.setValueAtTime(.12,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.01,audioContext.currentTime+.35);o.connect(g);g.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+.35)}catch(e){}}
+
+    function showAlert(text){const toast=document.getElementById('toast');toast.textContent='⚠ ALERTE — '+text;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),4200)}
+
+    function addEvent(name,detail,critical=false,isNew=true){const log=document.getElementById('eventLog');if(isNew&&log.firstElementChild&&log.firstElementChild.textContent.includes('Aucune alerte'))log.innerHTML='';const div=document.createElement('div');div.className='event'+(critical?' critical':'');div.innerHTML=`<span class="time">${nowTime()}</span><span class="tag">${name}</span><span>${detail}</span>`;log.prepend(div);while(log.children.length>30)log.lastElementChild.remove()}
+
+    function updateCounters(detections){const counts=Object.fromEntries(names.map(n=>[n,0]));detections.forEach(d=>{if(counts[d.name]!==undefined)counts[d.name]++});let total=0;names.forEach(n=>{document.getElementById('count-'+n).textContent=counts[n];total+=counts[n]});document.getElementById('total').textContent=total+' TOTAL';
+      const critical=detections.filter(d=>['person','animal','gas_cylinder'].includes(d.name)&&d.score>=Math.max(+confRange.value,.75));
+      if(critical.length&&document.getElementById('alertToggle').checked){const sig=critical.map(d=>d.name+Math.round(d.score*10)).sort().join('|');const now=Date.now();if(sig!==lastCriticalSignature||now-lastAlertAt>7000){lastCriticalSignature=sig;lastAlertAt=now;const d=critical[0];const text=labels[d.name]+' — '+Math.round(d.score*100)+'%';showAlert(text);beep();addEvent(labels[d.name],Math.round(d.score*100)+'% de confiance',true)}}
+      else if(!critical.length){lastCriticalSignature=''}
+    }
+
+    async function loadStatus(){try{const r=await fetch('/api/status');const s=await r.json();confRange.value=s.thresholds.confidence;nmsRange.value=s.thresholds.nms;document.getElementById('confOut').textContent=Math.round(s.thresholds.confidence*100)+'%';document.getElementById('nmsOut').textContent=Math.round(s.thresholds.nms*100)+'%';document.getElementById('cameraState').textContent=s.capture_ok?'CAMÉRA ACTIVE':'CAMÉRA PERDUE';document.getElementById('modelState').textContent=s.inference_ok?'MODÈLE ONNX':'ERREUR IA'}catch(e){}}
+    loadStatus();setInterval(loadStatus,5000);
+
+    const protocol=location.protocol==='https:'?'wss':'ws';const ws=new WebSocket(`${protocol}://${location.host}/ws`);
+    ws.onopen=()=>{document.getElementById('connectionDot').className='status-dot online';document.getElementById('connectionText').textContent='EN LIGNE'};
+    ws.onclose=()=>{document.getElementById('connectionDot').className='status-dot';document.getElementById('connectionText').textContent='RECONNEXION...';setTimeout(()=>location.reload(),3000)};
+    ws.onmessage=e=>{const s=JSON.parse(e.data);document.getElementById('fps').textContent=s.fps.toFixed(1);document.getElementById('fpsTop').textContent=s.fps.toFixed(1)+' FPS';document.getElementById('temp').textContent=s.temperature_c==null?'-- °C':s.temperature_c+' °C';document.getElementById('cpu').textContent=s.cpu_percent+'%';document.getElementById('ram').textContent=s.ram_percent+'%';updateCounters(s.detections||[])};
+  </script>
+</body>
+</html>
